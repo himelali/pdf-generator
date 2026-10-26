@@ -2,16 +2,18 @@
 
 namespace Himelali\PdfGenerator\Exceptions;
 
-use Exception;
-
-class BinaryNotFoundException extends Exception
+/**
+ * Thrown when a driver that shells out to an executable cannot find it.
+ */
+class BinaryNotFoundException extends PdfGenerationException
 {
-    protected $message = 'The binary executable for the PDF driver was not found. Please check the configuration.';
-
-    public function __construct($driver)
+    /**
+     * Create a new exception for the given driver and configured binary path.
+     */
+    public static function forDriver(string $driver, ?string $binary = null): self
     {
-        $this->message = "The binary executable for the {$driver} driver was not found. Please check the configuration.";
+        $location = $binary ? " at [{$binary}]" : '';
 
-        parent::__construct($this->message);
+        return new self("The binary executable for the {$driver} driver was not found{$location}. Please check the configuration.");
     }
 }

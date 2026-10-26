@@ -1,0 +1,8 @@
+parameters:
+    level: 8
+    paths:
+        - src
+        - config
+    # The value depends on the installed setasign/fpdf version (1.86 or 1.9+).
+    dynamicConstantNames:
+        - FPDF::VERSION

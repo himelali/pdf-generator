@@ -2,16 +2,26 @@
 
 namespace Himelali\PdfGenerator\Exceptions;
 
-use Exception;
+use InvalidArgumentException;
 
-class InvalidDriverException extends Exception
+/**
+ * Thrown when an unknown driver is requested or a driver is registered incorrectly.
+ */
+class InvalidDriverException extends InvalidArgumentException implements PdfException
 {
-    protected $message = 'Invalid PDF driver specified.';
-
-    public function __construct($driver)
+    /**
+     * The requested driver name is not registered.
+     */
+    public static function unsupported(?string $driver): self
     {
-        $this->message = "The specified PDF driver '{$driver}' is invalid. Please check the configuration.";
+        return new self("PDF driver [{$driver}] is not supported. Please check the configuration.");
+    }
 
-        parent::__construct($this->message);
+    /**
+     * The registered class or factory does not produce a PdfRendererInterface.
+     */
+    public static function invalidRenderer(string $renderer): self
+    {
+        return new self("The PDF renderer [{$renderer}] must implement PdfRendererInterface.");
     }
 }

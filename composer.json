@@ -1,56 +1,92 @@
 {
     "name": "himelali/pdf-generator",
-    "description": "Laravel wrapper for Snappy, DomPDF, mPDF, fPDF",
+    "description": "One fluent, driver-independent PDF API for Laravel on top of DomPDF, Snappy (wkhtmltopdf), mPDF and FPDF.",
     "type": "library",
+    "homepage": "https://github.com/himelali/pdf-generator",
+    "support": {
+        "issues": "https://github.com/himelali/pdf-generator/issues",
+        "source": "https://github.com/himelali/pdf-generator"
+    },
     "authors": [
         {
-            "name": "Md . Himel Ali"
+            "name": "Md. Himel Ali",
+            "email": "himelali@gmail.com",
+            "homepage": "https://himelali.com",
+            "role": "Developer"
         }
     ],
     "keywords": [
         "laravel",
         "framework",
+        "pdf",
         "dompdf",
         "mpdf",
         "knp-snappy",
+        "wkhtmltopdf",
         "fpdf"
     ],
     "license": "MIT",
-    "minimum-stability": "dev",
-    "prefer-stable": true,
     "require": {
-        "php": ">=7.1",
+        "php": "^8.2",
+        "ext-dom": "*",
         "ext-gd": "*",
+        "ext-mbstring": "*",
         "ext-zlib": "*",
-        "dompdf/dompdf": "^3.1",
-        "h4cc/wkhtmltopdf-amd64": "0.12.x",
-        "h4cc/wkhtmltoimage-amd64": "0.12.x",
+        "dompdf/dompdf": "^3.1.1",
+        "illuminate/contracts": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/http": "^10.0|^11.0|^12.0|^13.0",
+        "illuminate/support": "^10.0|^11.0|^12.0|^13.0",
+        "knplabs/knp-snappy": "^1.5",
         "mpdf/mpdf": "^8.2",
-        "knplabs/knp-snappy": "^1.4",
-        "setasign/fpdf": "^1.8"
+        "psr/log": "^2.0|^3.0",
+        "setasign/fpdf": "^1.8.6"
     },
     "require-dev": {
         "friendsofphp/php-cs-fixer": "^3.0",
-        "phpunit/phpunit": "^10.0",
-        "squizlabs/php_codesniffer": "^3.0",
-        "phpstan/phpstan": "^1.0"
+        "orchestra/testbench": "^8.0|^9.0|^10.0|^11.0",
+        "phpstan/phpstan": "^1.10|^2.0",
+        "phpunit/phpunit": "^10.5|^11.0|^12.0|^13.0"
+    },
+    "conflict": {
+        "dompdf/php-font-lib": "<1.0.2",
+        "dompdf/php-svg-lib": "<1.0.2"
+    },
+    "suggest": {
+        "h4cc/wkhtmltopdf-amd64": "Ships a Linux amd64 wkhtmltopdf binary for the snappy driver.",
+        "h4cc/wkhtmltoimage-amd64": "Ships a Linux amd64 wkhtmltoimage binary."
     },
     "autoload": {
         "psr-4": {
             "Himelali\\PdfGenerator\\": "src/"
         }
     },
-    "extra": {
-        "branch-alias": {
-            "dev-main": "1.x-dev"
+    "autoload-dev": {
+        "psr-4": {
+            "Himelali\\PdfGenerator\\Tests\\": "tests/"
         }
     },
+    "extra": {
+        "branch-alias": {
+            "dev-main": "2.x-dev"
+        },
+        "laravel": {
+            "providers": [
+                "Himelali\\PdfGenerator\\PdfServiceProvider"
+            ],
+            "aliases": {
+                "Pdf": "Himelali\\PdfGenerator\\Facades\\Pdf"
+            }
+        }
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true,
     "scripts": {
-        "test": [
-            "composer fix",
-            "phpunit"
-        ],
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G",
         "fix": "php-cs-fixer fix",
-        "fix-dry-run": "php-cs-fixer fix --dry-run"
+        "fix-dry-run": "php-cs-fixer fix --dry-run --diff"
     }
 }

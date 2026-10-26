@@ -2,29 +2,19 @@
 
 namespace Himelali\PdfGenerator\Exceptions;
 
-use Exception;
+use RuntimeException;
 use Throwable;
 
-class PdfGenerationException extends Exception
+/**
+ * Thrown when a driver cannot be set up or a generated PDF cannot be stored.
+ */
+class PdfGenerationException extends RuntimeException implements PdfException
 {
-    protected $message = 'An error occurred during PDF generation.';
-
-    public function __construct($message = null)
+    /**
+     * Create a new exception with a sensible default message.
+     */
+    public function __construct(string $message = '', int $code = 0, ?Throwable $previous = null)
     {
-        if ($message) {
-            $this->message = $message;
-        }
-
-        parent::__construct($this->message);
-    }
-
-    public static function fromLibrary(string $library, Throwable $e)
-    {
-        return new self("PDF generation failed in {$library}: " . $e->getMessage(), $e->getCode(), $e);
-    }
-
-    public static function missingBinary(string $library)
-    {
-        return new self("The binary for {$library} is not set or could not be found.");
+        parent::__construct($message ?: 'An error occurred during PDF generation.', $code, $previous);
     }
 }

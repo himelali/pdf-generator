@@ -1,0 +1,102 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+        laravel: ['10', '11', '12', '13']
+        include:
+          - laravel: '10'
+            testbench: '8'
+          - laravel: '11'
+            testbench: '9'
+          - laravel: '12'
+            testbench: '10'
+          - laravel: '13'
+            testbench: '11'
+        exclude:
+          # Combinations outside Laravel's supported PHP range.
+          - laravel: '10'
+            php: '8.4'
+          - laravel: '10'
+            php: '8.5'
+          - laravel: '11'
+            php: '8.5'
+          - laravel: '13'
+            php: '8.2'
+
+    name: PHP ${{ matrix.php }} - Laravel ${{ matrix.laravel }}
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: dom, gd, mbstring, zlib
+          coverage: none
+
+      - name: Install wkhtmltopdf runtime libraries
+        run: sudo apt-get update && sudo apt-get install -y libxrender1 libfontconfig1 libxext6
+
+      - name: Install dependencies
+        env:
+          # Every Laravel 10/11 release has a published advisory; Composer 2.9+ refuses them by default.
+          COMPOSER_NO_SECURITY_BLOCKING: 1
+        run: |
+          composer require "illuminate/support:^${{ matrix.laravel }}.0" "illuminate/http:^${{ matrix.laravel }}.0" "illuminate/contracts:^${{ matrix.laravel }}.0" --no-interaction --no-update
+          composer require --dev "orchestra/testbench:^${{ matrix.testbench }}.0" "h4cc/wkhtmltopdf-amd64:0.12.x" --no-interaction --no-update
+          composer update --prefer-dist --no-interaction --no-progress
+          chmod +x vendor/h4cc/wkhtmltopdf-amd64/bin/wkhtmltopdf-amd64
+
+      - name: Run tests
+        run: vendor/bin/phpunit --display-deprecations --fail-on-deprecation
+        env:
+          SNAPPY_PDF_BINARY: ${{ github.workspace }}/vendor/h4cc/wkhtmltopdf-amd64/bin/wkhtmltopdf-amd64
+
+  lowest-pdf-libraries:
+    runs-on: ubuntu-latest
+
+    name: Lowest PDF library versions
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, gd, mbstring, zlib
+          coverage: none
+
+      - name: Install dependencies
+        run: |
+          composer update --prefer-dist --no-interaction --no-progress
+          composer update dompdf/dompdf dompdf/php-font-lib dompdf/php-svg-lib mpdf/mpdf knplabs/knp-snappy setasign/fpdf --prefer-lowest --with-all-dependencies --no-interaction --no-progress
+
+      - name: Run tests
+        run: vendor/bin/phpunit --display-deprecations --fail-on-deprecation
+
+  static-analysis:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: dom, gd, mbstring, zlib
+          coverage: none
+
+      - run: composer update --prefer-dist --no-interaction --no-progress
+
+      - run: composer analyse
